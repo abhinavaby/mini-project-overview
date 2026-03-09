@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScanGo - Interactive Business Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals (Stone 50 to 900) for harmony, with Teal (Teal 600/700) as the primary interactive/accent color. -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive, single-page presentation flow. It moves logically from Problem/Solution to Market Size, Product Tech, Business Model Canvas, Financials, and finally Risk Management. A sticky top navigation allows non-linear exploration. This structure translates a static, text-heavy business plan into an engaging pitch-deck-style experience optimized for quick stakeholder comprehension. -->
+    <!-- Visualization & Content Choices: 
+         - Market Size: Goal: Compare -> Viz: Horizontal Bar Chart (Chart.js) -> Interaction: Tooltips -> Justification: Clearly shows the massive drop-off from TAM to realistic SOM. 
+         - Business Model: Goal: Organize -> Viz: CSS Grid Interactive Cards -> Interaction: Click to expand details -> Justification: The 9-block canvas is dense; progressive disclosure prevents cognitive overload.
+         - Financials: Goal: Change/Compare -> Viz: Combo Bar/Line Chart (Chart.js) -> Interaction: Hover tooltips -> Justification: Shows the correlation between store scaling and exponential revenue growth.
+         - Tech Stack: Goal: Organize -> Viz: Tabbed Interface -> Interaction: Click tabs to swap content -> Justification: Keeps technical details accessible without cluttering the main read path. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px; 
+            max-height: 400px; 
+        }
+        @media (max-width: 768px) { 
+            .chart-container { height: 280px; } 
+        }
+        html { scroll-behavior: smooth; }
+        .bmc-block { transition: all 0.2s ease-in-out; }
+        .bmc-block:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.15); border-color: #0d9488; }
+        .nav-link { transition: color 0.2s; }
+        .nav-link:hover { color: #0d9488; }
+        .tab-active { border-bottom: 2px solid #0d9488; color: #0d9488; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased selection:bg-teal-200 selection:text-teal-900">
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <span class="text-2xl">📱</span>
+                    <span class="font-bold text-xl tracking-tight text-teal-800">ScanGo</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#executive" class="nav-link text-sm font-medium text-stone-600">Overview</a>
+                    <a href="#market" class="nav-link text-sm font-medium text-stone-600">Market</a>
+                    <a href="#product" class="nav-link text-sm font-medium text-stone-600">Tech</a>
+                    <a href="#bmc" class="nav-link text-sm font-medium text-stone-600">Business Model</a>
+                    <a href="#financials" class="nav-link text-sm font-medium text-stone-600">Financials</a>
+                    <a href="#operations" class="nav-link text-sm font-medium text-stone-600">Operations</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-24">
+
+        <section id="executive" class="pt-12 scroll-mt-20">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-stone-900 mb-6 tracking-tight">The Future of <span class="text-teal-600">Checkout</span></h1>
+                <p class="text-lg text-stone-600">An interactive exploration of the ScanGo business plan. This section outlines our core thesis: eliminating the #1 pain point in physical retail—long checkout lines.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-100 flex flex-col justify-center">
+                    <div class="text-4xl mb-4">🛒</div>
+                    <h2 class="text-2xl font-bold text-stone-800 mb-3">The Problem</h2>
+                    <p class="text-stone-600 mb-4">Long checkout lines cause an estimated <strong>10% in lost sales</strong> due to cart abandonment. Traditional kiosks are bulky, CAPEX-heavy, and create friction ("unexpected item in bagging area").</p>
+                </div>
+                <div class="bg-teal-50 p-8 rounded-2xl shadow-sm border border-teal-100 flex flex-col justify-center">
+                    <div class="text-4xl mb-4">🚀</div>
+                    <h2 class="text-2xl font-bold text-teal-900 mb-3">The ScanGo Solution</h2>
+                    <p class="text-teal-800 mb-4">A mobile web-based checkout system. Customers scan a QR code at the entrance, scan barcodes/NFC tags, and pay instantly via Apple/Google Pay. <strong>No app download required.</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="market" class="scroll-mt-20">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Market Opportunity</h2>
+                <p class="text-stone-600 max-w-4xl">This section details the size of the retail automation market and our specific target segment. We are capitalizing on macro trends like labor shortages and a 70% consumer preference for contactless experiences.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex items-center gap-4">
+                        <div class="text-3xl">📈</div>
+                        <div>
+                            <div class="text-2xl font-bold text-teal-600">12%</div>
+                            <div class="text-sm text-stone-500">Retail Auto CAGR (to 2026)</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex items-center gap-4">
+                        <div class="text-3xl">📱</div>
+                        <div>
+                            <div class="text-2xl font-bold text-teal-600">70%</div>
+                            <div class="text-sm text-stone-500">Prefer Contactless Checkout</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex items-center gap-4">
+                        <div class="text-3xl">📉</div>
+                        <div>
+                            <div class="text-2xl font-bold text-teal-600">10%</div>
+                            <div class="text-sm text-stone-500">Sales lost to queue abandonment</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-stone-100 flex flex-col">
+                    <h3 class="text-lg font-bold text-stone-800 mb-2">Market Funnel (TAM / SAM / SOM)</h3>
+                    <p class="text-sm text-stone-500 mb-6">Targeting $250M within 3 years by focusing on mid-market grocery and tier-1 convenience.</p>
+                    <div class="flex-grow flex items-center w-full">
+                        <div class="chart-container">
+                            <canvas id="marketChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="product" class="scroll-mt-20 bg-stone-100 p-8 md:p-12 rounded-3xl">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Product & Technology</h2>
+                <p class="text-stone-600 max-w-4xl">Understanding the ScanGo technical stack is critical. This interactive tabbed view explains our architecture choices—prioritizing a frictionless user experience (PWA) and seamless integration with legacy Point-of-Sale systems.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <div class="flex border-b border-stone-200 bg-stone-50 overflow-x-auto">
+                    <button class="tab-btn tab-active px-6 py-4 text-sm font-medium whitespace-nowrap focus:outline-none" data-target="tab-frontend">Frontend (User View)</button>
+                    <button class="tab-btn text-stone-500 hover:text-stone-700 px-6 py-4 text-sm font-medium whitespace-nowrap focus:outline-none" data-target="tab-backend">Backend Infrastructure</button>
+                    <button class="tab-btn text-stone-500 hover:text-stone-700 px-6 py-4 text-sm font-medium whitespace-nowrap focus:outline-none" data-target="tab-pos">POS Integration</button>
+                </div>
+
+                <div class="p-8">
+                    <div id="tab-frontend" class="tab-content block">
+                        <div class="flex items-start gap-6">
+                            <div class="text-5xl hidden sm:block">🌐</div>
+                            <div>
+                                <h3 class="text-xl font-bold text-stone-800 mb-2">Progressive Web App (PWA)</h3>
+                                <p class="text-stone-600 mb-4">React-based web application providing near-native performance. Eliminates the massive friction of forcing a customer to visit the App Store before buying a sandwich.</p>
+                                <ul class="list-disc pl-5 text-stone-600 space-y-1">
+                                    <li>Launched instantly via QR code scan at entrance.</li>
+                                    <li>WebUSB and WebNFC API integration for instant "tap-to-add".</li>
+                                    <li>Native mobile wallet integration (Apple/Google Pay).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-backend" class="tab-content hidden">
+                        <div class="flex items-start gap-6">
+                            <div class="text-5xl hidden sm:block">☁️</div>
+                            <div>
+                                <h3 class="text-xl font-bold text-stone-800 mb-2">Serverless Architecture</h3>
+                                <p class="text-stone-600 mb-4">Node.js running on AWS Lambda. This ensures we only pay for what we use, while guaranteeing elastic scaling during high-traffic retail periods (e.g., Thanksgiving rushes).</p>
+                                <ul class="list-disc pl-5 text-stone-600 space-y-1">
+                                    <li>99.9% guaranteed uptime SLA.</li>
+                                    <li>Multi-region active-active deployment.</li>
+                                    <li>Edge caching for ultra-fast product lookups.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-pos" class="tab-content hidden">
+                        <div class="flex items-start gap-6">
+                            <div class="text-5xl hidden sm:block">🖧</div>
+                            <div>
+                                <h3 class="text-xl font-bold text-stone-800 mb-2">Virtual Terminal Middleware</h3>
+                                <p class="text-stone-600 mb-4">ScanGo does not replace existing POS systems; it augments them. We act as a "Virtual Terminal" pushing completed baskets to the retailer's central brain.</p>
+                                <ul class="list-disc pl-5 text-stone-600 space-y-1">
+                                    <li>API connections to NCR, Toshiba, Square, etc.</li>
+                                    <li>Real-time inventory decrementing.</li>
+                                    <li>Synchronization of localized pricing and store promotions.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="bmc" class="scroll-mt-20">
+            <div class="mb-10 flex justify-between items-end flex-wrap gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-stone-900 mb-4">Business Model Canvas</h2>
+                    <p class="text-stone-600 max-w-4xl">Explore the 9 foundational building blocks of the ScanGo business. Click on any block to view deeper strategic details. This replaces the traditional dense text breakdown.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('vp')">
+                    <div class="text-xs font-bold tracking-widest text-teal-600 uppercase mb-2">Value Propositions</div>
+                    <div class="font-semibold text-stone-800">Faster Checkout & Lower Labor Costs</div>
+                    <div id="vp-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>0% queue time for end consumers.</li>
+                            <li>Up to 60% reduction in front-end labor for retailers.</li>
+                            <li>Data-driven, in-aisle personalized promotions via the web app.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('cs')">
+                    <div class="text-xs font-bold tracking-widest text-teal-600 uppercase mb-2">Customer Segments</div>
+                    <div class="font-semibold text-stone-800">Mid-Market Grocery & Convenience</div>
+                    <div id="cs-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><strong>Primary:</strong> Large regional grocery chains (50+ locations).</li>
+                            <li><strong>Secondary:</strong> High-traffic urban convenience franchises (SMBs).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('rs')">
+                    <div class="text-xs font-bold tracking-widest text-teal-600 uppercase mb-2">Revenue Streams</div>
+                    <div class="font-semibold text-stone-800">SaaS + Transaction + Hardware</div>
+                    <div id="rs-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><strong>SaaS Fee:</strong> $200-$500/month per store location.</li>
+                            <li><strong>Transaction Fee:</strong> 0.5% cut on every mobile checkout processed.</li>
+                            <li><strong>Hardware:</strong> One-off sales of branded NFC shelf tags.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('kp')">
+                    <div class="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">Key Partners</div>
+                    <div class="font-semibold text-stone-800">POS Providers & Payment Gateways</div>
+                    <div id="kp-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>POS Software Providers (NCR, Square) for API integrations.</li>
+                            <li>Payment Gateways (Stripe, Adyen) for frictionless processing.</li>
+                            <li>Retail Trade Associations (NRF) for credibility.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('ch')">
+                    <div class="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">Channels</div>
+                    <div class="font-semibold text-stone-800">B2B Direct Sales & Trade Shows</div>
+                    <div id="ch-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Direct B2B Enterprise Sales Force.</li>
+                            <li>LinkedIn Account-Based Marketing (ABM) targeting VPs of Innovation.</li>
+                            <li>Major Retail Tech Trade Shows (NRF Big Show, EuroShop).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('cr')">
+                    <div class="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">Customer Relationships</div>
+                    <div class="font-semibold text-stone-800">Enterprise Account Management</div>
+                    <div id="cr-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Dedicated Account Managers for Enterprise chains.</li>
+                            <li>Automated self-service onboarding portal for SMBs.</li>
+                            <li>24/7 technical support hotline for store managers.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('ka')">
+                    <div class="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">Key Activities</div>
+                    <div class="font-semibold text-stone-800">Software R&D and Integration</div>
+                    <div id="ka-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Continuous Software R&D and feature deployment.</li>
+                            <li>POS API maintenance and updates.</li>
+                            <li>Loss Prevention (AI algorithm) training and tuning.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('kr')">
+                    <div class="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">Key Resources</div>
+                    <div class="font-semibold text-stone-800">Algorithms & Cloud Infra</div>
+                    <div id="kr-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Proprietary fast-scanning barcode algorithms.</li>
+                            <li>Scalable AWS Cloud infrastructure.</li>
+                            <li>Expert B2B sales and Customer Success teams.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bmc-block bg-white p-6 rounded-xl border border-stone-200 cursor-pointer" onclick="toggleBmcDetail('cs2')">
+                    <div class="text-xs font-bold tracking-widest text-stone-500 uppercase mb-2">Cost Structure</div>
+                    <div class="font-semibold text-stone-800">R&D and Customer Acquisition</div>
+                    <div id="cs2-detail" class="hidden mt-4 pt-4 border-t border-stone-100 text-sm text-stone-600">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Engineering and R&D salaries.</li>
+                            <li>AWS hosting and database costs.</li>
+                            <li>High initial Customer Acquisition Cost (CAC) for enterprise clients.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <p class="text-sm text-stone-400 mt-4 text-center italic">Tap or click any block to reveal details.</p>
+        </section>
+
+        <section id="financials" class="scroll-mt-20">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Financial Projections</h2>
+                <p class="text-stone-600 max-w-4xl">This chart visualizes our 3-year growth forecast. Notice the compounding effect of the SaaS + Transaction model: as store count scales, revenue grows exponentially. We aim for a healthy 9:1 LTV/CAC ratio.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="md:col-span-3 bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                    <div class="chart-container w-full">
+                        <canvas id="financialChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="md:col-span-1 space-y-4 flex flex-col justify-center">
+                    <div class="bg-teal-50 p-5 rounded-xl border border-teal-100 text-center">
+                        <div class="text-sm font-bold text-teal-800 uppercase tracking-wide mb-1">Target CAC</div>
+                        <div class="text-3xl font-extrabold text-teal-600">$5k</div>
+                        <div class="text-xs text-teal-700 mt-1">Per Enterprise Cust.</div>
+                    </div>
+                    <div class="bg-teal-50 p-5 rounded-xl border border-teal-100 text-center">
+                        <div class="text-sm font-bold text-teal-800 uppercase tracking-wide mb-1">Target LTV</div>
+                        <div class="text-3xl font-extrabold text-teal-600">$45k</div>
+                        <div class="text-xs text-teal-700 mt-1">Based on 3-yr contract</div>
+                    </div>
+                    <div class="bg-stone-800 p-5 rounded-xl text-center shadow-md">
+                        <div class="text-sm font-bold text-stone-300 uppercase tracking-wide mb-1">LTV:CAC Ratio</div>
+                        <div class="text-3xl font-extrabold text-white">9:1</div>
+                        <div class="text-xs text-stone-400 mt-1">Highly Scalable</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="operations" class="scroll-mt-20 pb-20">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Operations & Risk Management</h2>
+                <p class="text-stone-600 max-w-4xl">Retailers' biggest hesitation with self-checkout is "shrinkage" (theft) and system downtime. Here is how ScanGo mitigates these operational risks dynamically.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                    <div class="bg-rose-50 p-6 border-b border-rose-100 flex items-center gap-3">
+                        <div class="text-2xl">🔒</div>
+                        <h3 class="text-xl font-bold text-rose-900">Shrinkage Mitigation</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="border-l-4 border-rose-300 pl-4">
+                            <h4 class="font-bold text-stone-800">AI Pattern Detection</h4>
+                            <p class="text-sm text-stone-600">Algorithms monitor basket velocity. Flags suspicious behavior in real-time (e.g., scanning a $100 steak and immediately deleting it).</p>
+                        </div>
+                        <div class="border-l-4 border-rose-300 pl-4">
+                            <h4 class="font-bold text-stone-800">Random Audits</h4>
+                            <p class="text-sm text-stone-600">System statistically prompts a required "Store Associate Scan" for every 10th customer, or automatically triggers for baskets with high-value/age-restricted items.</p>
+                        </div>
+                        <div class="border-l-4 border-rose-300 pl-4">
+                            <h4 class="font-bold text-stone-800">Digital Exit Gates</h4>
+                            <p class="text-sm text-stone-600">Hardware integration with IoT store exit gates that physically open only upon scanning a cryptographically valid digital receipt from the app.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                    <div class="bg-blue-50 p-6 border-b border-blue-100 flex items-center gap-3">
+                        <div class="text-2xl">⚡</div>
+                        <h3 class="text-xl font-bold text-blue-900">Infrastructure Reliability</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="border-l-4 border-blue-300 pl-4">
+                            <h4 class="font-bold text-stone-800">Active-Active Cloud</h4>
+                            <p class="text-sm text-stone-600">We do not rely on single data centers. AWS multi-region deployment ensures that if US-East goes down, traffic routes to US-West instantly to maintain 99.9% uptime.</p>
+                        </div>
+                        <div class="border-l-4 border-blue-300 pl-4">
+                            <h4 class="font-bold text-stone-800">Offline Fallback Caching</h4>
+                            <p class="text-sm text-stone-600">If a shopper loses cellular/WiFi signal in the back of a large store, basic scanning capability and basket data remains cached via PWA Service Workers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            Chart.defaults.font.family = "'Inter', 'system-ui', '-apple-system', 'sans-serif'";
+            Chart.defaults.color = '#78716c'; 
+            
+            const ctxMarket = document.getElementById('marketChart').getContext('2d');
+            new Chart(ctxMarket, {
+                type: 'bar',
+                data: {
+                    labels: ['TAM ($31.2B)', 'SAM ($12.5B)', 'SOM ($250M)'],
+                    datasets: [{
+                        label: 'Market Size (Billions USD)',
+                        data: [31.2, 12.5, 0.25],
+                        backgroundColor: [
+                            'rgba(214, 211, 209, 0.8)', 
+                            'rgba(168, 162, 158, 0.8)', 
+                            'rgba(13, 148, 136, 0.9)'  
+                        ],
+                        borderColor: [
+                            'rgba(214, 211, 209, 1)',
+                            'rgba(168, 162, 158, 1)',
+                            'rgba(13, 148, 136, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', 
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '$' + context.parsed.x + ' Billion';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { callback: function(value) { return '$' + value + 'B'; } }
+                        },
+                        y: {
+                            grid: { display: false, drawBorder: false }
+                        }
+                    }
+                }
+            });
+
+            const ctxFinance = document.getElementById('financialChart').getContext('2d');
+            new Chart(ctxFinance, {
+                type: 'bar',
+                data: {
+                    labels: ['Year 1', 'Year 2', 'Year 3'],
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'Store Count',
+                            data: [50, 500, 2500],
+                            borderColor: '#44403c', 
+                            backgroundColor: '#44403c',
+                            borderWidth: 3,
+                            tension: 0.3,
+                            yAxisID: 'y1',
+                            pointBackgroundColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Revenue ($M)',
+                            data: [0.3, 3.5, 18],
+                            backgroundColor: 'rgba(13, 148, 136, 0.8)', 
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.dataset.yAxisID === 'y') {
+                                        label += '$' + context.parsed.y + 'M';
+                                    } else {
+                                        label += context.parsed.y + ' Stores';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Revenue ($ Millions)' },
+                            grid: { color: 'rgba(231, 229, 228, 0.5)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Store Count' },
+                            grid: { drawOnChartArea: false } 
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active', 'text-teal-600');
+                        t.classList.add('text-stone-500');
+                    });
+                    
+                    contents.forEach(c => {
+                        c.classList.remove('block');
+                        c.classList.add('hidden');
+                    });
+                    
+                    tab.classList.remove('text-stone-500');
+                    tab.classList.add('tab-active', 'text-teal-600');
+                    const targetId = tab.getAttribute('data-target');
+                    document.getElementById(targetId).classList.remove('hidden');
+                    document.getElementById(targetId).classList.add('block');
+                });
+            });
+        });
+
+        function toggleBmcDetail(id) {
+            const el = document.getElementById(id + '-detail');
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html
